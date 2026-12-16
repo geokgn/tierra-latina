@@ -8654,5 +8654,612 @@
       });
     })();
   </script>
+  <!-- =========================================================================
+       3D 地形精細化與海岸平貼修補積木 v3（只修改 3D 地形，不動其他功能）：
+       1. 網格解析度提升至 240 × 252（WebGL1/手機安全上限內最高細緻度）
+       2. 串接免費開源 AWS Terrarium 實測 DEM 高程（與 Esri 衛星圖 1:1 投影對齊）
+       3. 三層海岸線平貼海平面防護，徹底消除海水被拉成藍色懸崖牆
+       4. 升級 1536×1536 衛星貼圖與立體側向地形光影
+       ========================================================================= -->
+  <script id="cross-device-patch3-terrain-script">
+    (() => {
+      'use strict';
+
+      // 241 × 253 = 60,973 頂點（小於 WebGL1 65,535 安全上限，細緻度提升 2.25 倍且手機流暢）
+      const HD_SEG_X = 240;
+      const HD_SEG_Y = 252;
+      const HD_STRIDE = HD_SEG_X + 1;
+      const HD_VERT_COUNT = HD_STRIDE * (HD_SEG_Y + 1);
+
+      // 離屏柔邊海岸遮罩參數（供離線或實測 DEM 載入前使用）
+      const SOFT_MASK_W = 256;
+      const SOFT_MASK_H = 256;
+      let softCoastMask = null;
+      let softMaskGeoRef = undefined;
+
+      // AWS Terrarium 實測 DEM 狀態
+      let demFetchStarted = false;
+      let demReady = false;
+      let demGridBuf = null;
+      let demTileMeta = null;
+      let demLoadedTiles = 0;
+      let demTotalTiles = 0;
+      let demApplyTimer = null;
+
+      /* -----------------------------------------------------------------------
+         工具：建立「柔邊海岸」離屏遮罩（海岸=0，向內陸平滑升至 1，消除離線懸崖）
+         ----------------------------------------------------------------------- */
+      function ringIn3DBounds(ring) {
+        if (!ring || ring.length < 3) return false;
+        let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+        for (let i = 0; i < ring.length; i++) {
+          const lon = ring[i][0], lat = ring[i][1];
+          if (lon < minLon) minLon = lon;
+          if (lon > maxLon) maxLon = lon;
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+        }
+        return !(
+          maxLon < THREE_BOUNDS.lonMin - 2 ||
+          minLon > THREE_BOUNDS.lonMax + 2 ||
+          maxLat < THREE_BOUNDS.latMin - 2 ||
+          minLat > THREE_BOUNDS.latMax + 2
+        );
+      }
+
+      function traceRingToMask(ctx, ring) {
+        for (let i = 0; i < ring.length; i++) {
+          const lon = ring[i][0], lat = ring[i][1];
+          const u = (lon - THREE_BOUNDS.lonMin) / (THREE_BOUNDS.lonMax - THREE_BOUNDS.lonMin);
+          const my = latToMercatorY(lat);
+          const v = (MERC_Y_MAX - my) / (MERC_Y_MAX - MERC_Y_MIN);
+          const x = u * SOFT_MASK_W;
+          const y = v * SOFT_MASK_H;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function boxBlurFloat(src, w, h, radius) {
+        const tmp = new Float32Array(w * h);
+        const dst = new Float32Array(w * h);
+        // 水平方向模糊
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          for (let x = 0; x < w; x++) {
+            let sum = 0, cnt = 0;
+            const x0 = Math.max(0, x - radius);
+            const x1 = Math.min(w - 1, x + radius);
+            for (let k = x0; k <= x1; k++) { sum += src[row + k]; cnt++; }
+            tmp[row + x] = sum / cnt;
+          }
+        }
+        // 垂直方向模糊
+        for (let x = 0; x < w; x++) {
+          for (let y = 0; y < h; y++) {
+            let sum = 0, cnt = 0;
+            const y0 = Math.max(0, y - radius);
+            const y1 = Math.min(h - 1, y + radius);
+            for (let k = y0; k <= y1; k++) { sum += tmp[k * w + x]; cnt++; }
+            dst[y * w + x] = sum / cnt;
+          }
+        }
+        return dst;
+      }
+
+      function ensureSoftCoastMask(force = false) {
+        if (!force && softCoastMask && softMaskGeoRef === cachedWorldGeoJson) {
+          return softCoastMask;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = SOFT_MASK_W;
+        canvas.height = SOFT_MASK_H;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, SOFT_MASK_W, SOFT_MASK_H);
+        ctx.fillStyle = '#FFFFFF';
+
+        if (cachedWorldGeoJson && cachedWorldGeoJson.features) {
+          for (let f = 0; f < cachedWorldGeoJson.features.length; f++) {
+            const geom = cachedWorldGeoJson.features[f].geometry;
+            if (!geom) continue;
+            if (geom.type === 'Polygon') {
+              if (!ringIn3DBounds(geom.coordinates[0])) continue;
+              ctx.beginPath();
+              for (let r = 0; r < geom.coordinates.length; r++) traceRingToMask(ctx, geom.coordinates[r]);
+              ctx.fill('evenodd');
+            } else if (geom.type === 'MultiPolygon') {
+              for (let p = 0; p < geom.coordinates.length; p++) {
+                const poly = geom.coordinates[p];
+                if (!ringIn3DBounds(poly[0])) continue;
+                ctx.beginPath();
+                for (let r = 0; r < poly.length; r++) traceRingToMask(ctx, poly[r]);
+                ctx.fill('evenodd');
+              }
+            }
+          }
+        } else {
+          const hulls = [
+            [[-78,9],[-75,11],[-62,10.5],[-50,1],[-35,-6],[-38,-14],[-41,-22],[-53,-34],[-65,-43],[-68,-55],[-74,-52],[-73,-37],[-71,-18],[-81,-5],[-79,2]],
+            [[-117,32.5],[-97,26],[-97,20],[-87,21.5],[-83,15],[-78,8.5],[-82,8],[-86,11],[-93,15],[-105,19.5],[-115,29]]
+          ];
+          hulls.forEach(poly => {
+            ctx.beginPath();
+            traceRingToMask(ctx, poly);
+            ctx.fill();
+          });
+        }
+
+        const data = ctx.getImageData(0, 0, SOFT_MASK_W, SOFT_MASK_H).data;
+        let raw = new Float32Array(SOFT_MASK_W * SOFT_MASK_H);
+        for (let i = 0, p = 0; i < raw.length; i++, p += 4) {
+          raw[i] = data[p] > 127 ? 1.0 : 0.0;
+        }
+        // 兩次輕微模糊，產生從海岸 0 平滑升至內陸 1 的漸變遮罩
+        let blurred = boxBlurFloat(raw, SOFT_MASK_W, SOFT_MASK_H, 2);
+        blurred = boxBlurFloat(blurred, SOFT_MASK_W, SOFT_MASK_H, 2);
+
+        const soft = new Float32Array(SOFT_MASK_W * SOFT_MASK_H);
+        for (let i = 0; i < soft.length; i++) {
+          if (raw[i] < 0.5) {
+            soft[i] = 0.0;
+          } else {
+            const t = Math.max(0, Math.min(1, (blurred[i] - 0.52) / 0.48));
+            soft[i] = t * t * (3 - 2 * t); // smoothstep
+          }
+        }
+        softCoastMask = soft;
+        softMaskGeoRef = cachedWorldGeoJson;
+        return softCoastMask;
+      }
+
+      function sampleSoftCoast(u, v) {
+        const mask = ensureSoftCoastMask(false);
+        const ix = Math.max(0, Math.min(SOFT_MASK_W - 1, Math.round(u * (SOFT_MASK_W - 1))));
+        const iy = Math.max(0, Math.min(SOFT_MASK_H - 1, Math.round(v * (SOFT_MASK_H - 1))));
+        return mask[iy * SOFT_MASK_W + ix];
+      }
+
+      /* -----------------------------------------------------------------------
+         核心：升級 3D 網格至 240 × 252 高細緻度幾何體
+         ----------------------------------------------------------------------- */
+      function ensureHDTerrainGeometry() {
+        if (!threeTerrainMesh || typeof THREE === 'undefined') return false;
+        if (threeTerrainGeo && threeTerrainGeo.attributes && threeTerrainGeo.attributes.position.count === HD_VERT_COUNT) {
+          return true;
+        }
+        if (threeTerrainGeo && typeof threeTerrainGeo.dispose === 'function') {
+          threeTerrainGeo.dispose();
+        }
+        threeTerrainGeo = new THREE.PlaneGeometry(THREE_WORLD_W, THREE_WORLD_H, HD_SEG_X, HD_SEG_Y);
+        threeTerrainGeo.rotateX(-Math.PI / 2);
+        threeTerrainMesh.geometry = threeTerrainGeo;
+        return true;
+      }
+
+      /* -----------------------------------------------------------------------
+         三層海岸平貼防護 ＋ 內陸精細平滑化（徹底消除藍色海崖與鋸齒）
+         ----------------------------------------------------------------------- */
+      function refineHeightsWithCoastalGuard(rawNorm, isSea) {
+        const W = HD_STRIDE;
+        const H = HD_SEG_Y + 1;
+        const total = W * H;
+
+        // 第 1 層：標記緊貼海洋的海岸線頂點（Ring 0），強制壓平至海平面附近
+        const isShore0 = new Uint8Array(total);
+        for (let z = 0; z < H; z++) {
+          for (let x = 0; x < W; x++) {
+            const idx = z * W + x;
+            if (isSea[idx]) continue;
+            let touchesSea = false;
+            for (let dz = -1; dz <= 1 && !touchesSea; dz++) {
+              const nz = z + dz;
+              if (nz < 0 || nz >= H) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx;
+                if (nx < 0 || nx >= W) continue;
+                if (isSea[nz * W + nx]) { touchesSea = true; break; }
+              }
+            }
+            if (touchesSea) isShore0[idx] = 1;
+          }
+        }
+
+        // 第 2 層：標記距海岸 1 格的近岸山麓（Ring 1），平滑衰減避免陡崖
+        const isShore1 = new Uint8Array(total);
+        for (let z = 0; z < H; z++) {
+          for (let x = 0; x < W; x++) {
+            const idx = z * W + x;
+            if (isSea[idx] || isShore0[idx]) continue;
+            let touchesRing0 = false;
+            for (let dz = -1; dz <= 1 && !touchesRing0; dz++) {
+              const nz = z + dz;
+              if (nz < 0 || nz >= H) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx;
+                if (nx < 0 || nx >= W) continue;
+                if (isShore0[nz * W + nx]) { touchesRing0 = true; break; }
+              }
+            }
+            if (touchesRing0) isShore1[idx] = 1;
+          }
+        }
+
+        const guarded = new Float32Array(total);
+        for (let i = 0; i < total; i++) {
+          if (isSea[i]) {
+            guarded[i] = 0.0;
+          } else if (isShore0[i]) {
+            // 海岸線緊貼海平面，杜絕海水被拉升成垂直壁面
+            guarded[i] = Math.min(rawNorm[i] * 0.06, 0.004);
+          } else if (isShore1[i]) {
+            // 近岸山麓自然起步爬升
+            guarded[i] = rawNorm[i] * 0.56;
+          } else {
+            guarded[i] = rawNorm[i];
+          }
+        }
+
+        // 第 3 層：對內陸頂點做一次輕量 3×3 權重平滑（保留真實山脊稜線、消除細微鋸齒）
+        const out = new Float32Array(total);
+        for (let z = 0; z < H; z++) {
+          for (let x = 0; x < W; x++) {
+            const idx = z * W + x;
+            if (isSea[idx]) {
+              out[idx] = 0.0;
+              continue;
+            }
+            if (isShore0[idx]) {
+              out[idx] = guarded[idx];
+              continue;
+            }
+            if (x === 0 || x === W - 1 || z === 0 || z === H - 1) {
+              out[idx] = guarded[idx];
+              continue;
+            }
+            const c = guarded[idx];
+            const card =
+              (guarded[idx - 1] + guarded[idx + 1] + guarded[idx - W] + guarded[idx + W]) * 0.25;
+            const diag =
+              (guarded[idx - W - 1] + guarded[idx - W + 1] + guarded[idx + W - 1] + guarded[idx + W + 1]) * 0.25;
+            out[idx] = c * 0.60 + card * 0.28 + diag * 0.12;
+          }
+        }
+        return out;
+      }
+
+      /* -----------------------------------------------------------------------
+         從已解碼的實測 Terrarium DEM 浮點緩衝區計算精細 3D 高程網格
+         ----------------------------------------------------------------------- */
+      function buildHeightsFromTerrariumDEM() {
+        if (!demGridBuf || !demTileMeta || !ensureHDTerrainGeometry()) return;
+        const { xMin, yMin, n, bufW, bufH, tileHalf } = demTileMeta;
+        const rawNorm = new Float32Array(HD_VERT_COUNT);
+        const isSea = new Uint8Array(HD_VERT_COUNT);
+
+        for (let iz = 0; iz <= HD_SEG_Y; iz++) {
+          const v = iz / HD_SEG_Y;
+          const mercY = MERC_Y_MAX - v * (MERC_Y_MAX - MERC_Y_MIN);
+          const fy = ((1 - mercY / Math.PI) / 2) * n;
+          const py = Math.max(0, Math.min(bufH - 1.001, (fy - yMin) * tileHalf));
+          const y0 = Math.floor(py);
+          const y1 = Math.min(bufH - 1, y0 + 1);
+          const ty = py - y0;
+
+          for (let ix = 0; ix <= HD_SEG_X; ix++) {
+            const u = ix / HD_SEG_X;
+            const lon = THREE_BOUNDS.lonMin + u * (THREE_BOUNDS.lonMax - THREE_BOUNDS.lonMin);
+            const fx = ((lon + 180) / 360) * n;
+            const px = Math.max(0, Math.min(bufW - 1.001, (fx - xMin) * tileHalf));
+            const x0 = Math.floor(px);
+            const x1 = Math.min(bufW - 1, x0 + 1);
+            const tx = px - x0;
+
+            const m00 = demGridBuf[y0 * bufW + x0];
+            const m10 = demGridBuf[y0 * bufW + x1];
+            const m01 = demGridBuf[y1 * bufW + x0];
+            const m11 = demGridBuf[y1 * bufW + x1];
+
+            // 若任一相鄰取樣點為負值海洋，直接視作海域邊界，避免海岸線提前起跳
+            const minM = Math.min(m00, m10, m01, m11);
+            const meters =
+              (m00 * (1 - tx) + m10 * tx) * (1 - ty) +
+              (m01 * (1 - tx) + m11 * tx) * ty;
+
+            const idx = iz * HD_STRIDE + ix;
+            if (meters <= 2.5 || minM < -12) {
+              isSea[idx] = 1;
+              rawNorm[idx] = 0.0;
+            } else {
+              isSea[idx] = 0;
+              // 自然視覺高程曲線（0m 海岸完全貼地；500-1500m 高原分明；4000-6500m 安地斯雄偉精細）
+              const clamped = Math.min(1, meters / 6200);
+              rawNorm[idx] = Math.pow(clamped, 0.78);
+            }
+          }
+        }
+
+        threeBaseHeights = refineHeightsWithCoastalGuard(rawNorm, isSea);
+        apply3DHeightsFromBase();
+      }
+
+      /* -----------------------------------------------------------------------
+         非同步載入 AWS Terrarium 真實地形圖磚（z=4，1:1 像素解碼無 RGB 假尖刺）
+         ----------------------------------------------------------------------- */
+      function startTerrariumDEMLoad() {
+        if (demFetchStarted) return;
+        demFetchStarted = true;
+
+        const z = 4;
+        const n = Math.pow(2, z);
+        const lonToTileX = lon => Math.floor(((lon + 180) / 360) * n);
+        const latToTileY = lat => {
+          const r = lat * Math.PI / 180;
+          return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+        };
+
+        const xMin = Math.max(0, lonToTileX(THREE_BOUNDS.lonMin));
+        const xMax = Math.min(n - 1, lonToTileX(THREE_BOUNDS.lonMax));
+        const yMin = Math.max(0, latToTileY(THREE_BOUNDS.latMax));
+        const yMax = Math.min(n - 1, latToTileY(THREE_BOUNDS.latMin));
+
+        const tileHalf = 128; // 每張 256×256 解碼成精準公尺後以 2×2 降採樣，總記憶體 < 2MB
+        const tilesW = xMax - xMin + 1;
+        const tilesH = yMax - yMin + 1;
+        const bufW = tilesW * tileHalf;
+        const bufH = tilesH * tileHalf;
+
+        demGridBuf = new Float32Array(bufW * bufH);
+        demGridBuf.fill(-25); // 預設尚未回傳區域為平靜海面
+        demTileMeta = { z, n, xMin, xMax, yMin, yMax, bufW, bufH, tileHalf };
+        demTotalTiles = tilesW * tilesH;
+        demLoadedTiles = 0;
+
+        const decCanvas = document.createElement('canvas');
+        decCanvas.width = 256;
+        decCanvas.height = 256;
+        const decCtx = decCanvas.getContext('2d', { willReadFrequently: true });
+        decCtx.imageSmoothingEnabled = false;
+
+        function scheduleDEMRefresh(immediate = false) {
+          if (demApplyTimer) clearTimeout(demApplyTimer);
+          demApplyTimer = setTimeout(() => {
+            demApplyTimer = null;
+            buildHeightsFromTerrariumDEM();
+          }, immediate ? 20 : 180);
+        }
+
+        for (let ty = yMin; ty <= yMax; ty++) {
+          for (let tx = xMin; tx <= xMax; tx++) {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              try {
+                decCtx.clearRect(0, 0, 256, 256);
+                decCtx.drawImage(img, 0, 0, 256, 256);
+                const rgba = decCtx.getImageData(0, 0, 256, 256).data;
+
+                const offX = (tx - xMin) * tileHalf;
+                const offY = (ty - yMin) * tileHalf;
+
+                for (let sy = 0; sy < tileHalf; sy++) {
+                  const py0 = sy * 2;
+                  const py1 = py0 + 1;
+                  const dstRow = (offY + sy) * bufW + offX;
+                  for (let sx = 0; sx < tileHalf; sx++) {
+                    const px0 = sx * 2;
+                    const px1 = px0 + 1;
+                    // Terrarium 官方公式：elevation_m = (R * 256 + G + B / 256) - 32768
+                    const p00 = (py0 * 256 + px0) * 4;
+                    const p10 = (py0 * 256 + px1) * 4;
+                    const p01 = (py1 * 256 + px0) * 4;
+                    const p11 = (py1 * 256 + px1) * 4;
+
+                    const e00 = Math.max(-25, (rgba[p00] * 256 + rgba[p00 + 1] + rgba[p00 + 2] / 256) - 32768);
+                    const e10 = Math.max(-25, (rgba[p10] * 256 + rgba[p10 + 1] + rgba[p10 + 2] / 256) - 32768);
+                    const e01 = Math.max(-25, (rgba[p01] * 256 + rgba[p01 + 1] + rgba[p01 + 2] / 256) - 32768);
+                    const e11 = Math.max(-25, (rgba[p11] * 256 + rgba[p11 + 1] + rgba[p11 + 2] / 256) - 32768);
+
+                    demGridBuf[dstRow + sx] = (e00 + e10 + e01 + e11) * 0.25;
+                  }
+                }
+
+                demLoadedTiles++;
+                if (demLoadedTiles >= Math.ceil(demTotalTiles * 0.45)) {
+                  demReady = true;
+                }
+                scheduleDEMRefresh(demLoadedTiles >= demTotalTiles);
+              } catch (_) {}
+            };
+            img.onerror = () => {};
+            img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${tx}/${ty}.png`;
+          }
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         覆寫：3D 高程套用、標籤高度取樣、初始化與高清衛星貼圖
+         ----------------------------------------------------------------------- */
+      window.apply3DHeightsFromBase = function patchedHDApply3DHeights() {
+        if (!threeTerrainGeo || !threeBaseHeights) return;
+        const posAttr = threeTerrainGeo.attributes.position;
+        const scale = THREE_BASE_RELIEF_SCALE * appState.threeExaggeration;
+        const len = Math.min(posAttr.count, threeBaseHeights.length);
+        for (let i = 0; i < len; i++) {
+          posAttr.setY(i, threeBaseHeights[i] * scale);
+        }
+        posAttr.needsUpdate = true;
+        threeTerrainGeo.computeVertexNormals();
+      };
+
+      window.sample3DHeightAtLatLon = function patchedHDSample3DHeight(lat, lon) {
+        if (!threeBaseHeights) return 0;
+        const pos = latLonTo3DXZ(lat, lon);
+        const fx = Math.max(0, Math.min(HD_SEG_X, pos.u * HD_SEG_X));
+        const fz = Math.max(0, Math.min(HD_SEG_Y, pos.v * HD_SEG_Y));
+        const x0 = Math.floor(fx), z0 = Math.floor(fz);
+        const x1 = Math.min(HD_SEG_X, x0 + 1), z1 = Math.min(HD_SEG_Y, z0 + 1);
+        const tx = fx - x0, tz = fz - z0;
+
+        const h00 = threeBaseHeights[z0 * HD_STRIDE + x0] || 0;
+        const h10 = threeBaseHeights[z0 * HD_STRIDE + x1] || 0;
+        const h01 = threeBaseHeights[z1 * HD_STRIDE + x0] || 0;
+        const h11 = threeBaseHeights[z1 * HD_STRIDE + x1] || 0;
+        const normH =
+          (h00 * (1 - tx) + h10 * tx) * (1 - tz) +
+          (h01 * (1 - tx) + h11 * tx) * tz;
+        return normH * THREE_BASE_RELIEF_SCALE * appState.threeExaggeration;
+      };
+
+      window.refresh3DLandMaskAndRelief = function patchedHDRefreshRelief() {
+        if (!ensureHDTerrainGeometry()) return;
+
+        // 若真實 Terrarium DEM 已載入，直接保留實測精細高程（不被國界回傳覆寫）
+        if (demReady && demGridBuf) {
+          buildHeightsFromTerrariumDEM();
+          return;
+        }
+
+        // 先用「柔邊海岸」備案模型立即顯示（海岸貼平、零懸崖）
+        ensureSoftCoastMask(true);
+        const rawNorm = new Float32Array(HD_VERT_COUNT);
+        const isSea = new Uint8Array(HD_VERT_COUNT);
+
+        for (let iz = 0; iz <= HD_SEG_Y; iz++) {
+          const v = iz / HD_SEG_Y;
+          for (let ix = 0; ix <= HD_SEG_X; ix++) {
+            const u = ix / HD_SEG_X;
+            const idx = iz * HD_STRIDE + ix;
+            const coast = sampleSoftCoast(u, v);
+            if (coast <= 0.01) {
+              isSea[idx] = 1;
+              rawNorm[idx] = 0.0;
+            } else {
+              isSea[idx] = 0;
+              const { lat, lon } = uvToLatLon(u, v);
+              const baseVal = Math.max(0, computeFallbackElevationNorm(lat, lon, true) - 0.042);
+              rawNorm[idx] = baseVal * coast;
+            }
+          }
+        }
+
+        threeBaseHeights = refineHeightsWithCoastalGuard(rawNorm, isSea);
+        apply3DHeightsFromBase();
+
+        // 同時於背景啟動真實 AWS Terrarium 實測高程載入
+        startTerrariumDEMLoad();
+      };
+
+      // 升級 Esri 衛星貼圖至 1536×1536，配合高細緻網格顯示更清晰
+      window.createEsriSatelliteTexture = function patchedHDCreateEsriTexture(material) {
+        ensureSoftCoastMask(false);
+        const texW = 1536;
+        const texH = 1536;
+        const canvas = document.createElement('canvas');
+        canvas.width = texW;
+        canvas.height = texH;
+        const ctx = canvas.getContext('2d');
+
+        const oceanGrad = ctx.createLinearGradient(0, 0, 0, texH);
+        oceanGrad.addColorStop(0, '#0D2F47');
+        oceanGrad.addColorStop(0.5, '#113A57');
+        oceanGrad.addColorStop(1, '#0B2438');
+        ctx.fillStyle = oceanGrad;
+        ctx.fillRect(0, 0, texW, texH);
+
+        const step = 6;
+        for (let py = 0; py < texH; py += step) {
+          const v = py / texH;
+          for (let px = 0; px < texW; px += step) {
+            const u = px / texW;
+            if (sampleSoftCoast(u, v) <= 0.01) continue;
+            const { lat, lon } = uvToLatLon(u, v);
+            const h = computeFallbackElevationNorm(lat, lon, true);
+            let fill = '#2A5934';
+            if (h > 0.56) fill = '#8C7A6B';
+            else if (h > 0.34) fill = '#7C6C46';
+            else if (h > 0.16) fill = '#5C743F';
+            else if (lat < -34) fill = '#7E7B57';
+            ctx.fillStyle = fill;
+            ctx.fillRect(px, py, step, step);
+          }
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.wrapS = THREE.ClampToEdgeWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+        texture.anisotropy = (threeRenderer && threeRenderer.capabilities)
+          ? Math.min(8, threeRenderer.capabilities.getMaxAnisotropy())
+          : 4;
+        material.map = texture;
+        material.needsUpdate = true;
+
+        const z = 4;
+        const n = Math.pow(2, z);
+        const lonToTileX = lon => Math.floor(((lon + 180) / 360) * n);
+        const latToTileY = lat => {
+          const r = lat * Math.PI / 180;
+          return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+        };
+        const tileXToLon = x => (x / n) * 360 - 180;
+        const tileYToMercY = y => Math.PI * (1 - 2 * y / n);
+
+        const xMin = Math.max(0, lonToTileX(THREE_BOUNDS.lonMin));
+        const xMax = Math.min(n - 1, lonToTileX(THREE_BOUNDS.lonMax));
+        const yMin = Math.max(0, latToTileY(THREE_BOUNDS.latMax));
+        const yMax = Math.min(n - 1, latToTileY(THREE_BOUNDS.latMin));
+
+        for (let ty = yMin; ty <= yMax; ty++) {
+          for (let tx = xMin; tx <= xMax; tx++) {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              if (!threeRenderer || !texture) return;
+              const lonL = tileXToLon(tx);
+              const lonR = tileXToLon(tx + 1);
+              const mercTop = tileYToMercY(ty);
+              const mercBot = tileYToMercY(ty + 1);
+
+              const dx = ((lonL - THREE_BOUNDS.lonMin) / (THREE_BOUNDS.lonMax - THREE_BOUNDS.lonMin)) * texW;
+              const dw = ((lonR - lonL) / (THREE_BOUNDS.lonMax - THREE_BOUNDS.lonMin)) * texW;
+              const dy = ((MERC_Y_MAX - mercTop) / (MERC_Y_MAX - MERC_Y_MIN)) * texH;
+              const dh = ((mercTop - mercBot) / (MERC_Y_MAX - MERC_Y_MIN)) * texH;
+
+              ctx.drawImage(img, dx, dy, dw + 1.0, dh + 1.0);
+              texture.needsUpdate = true;
+            };
+            img.onerror = () => {};
+            img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
+          }
+        }
+      };
+
+      // 微調 3D 側向太陽光照，讓安地斯山谷與高原邊緣的立體陰影更細緻自然
+      const prevInitTask13D = window.initTask13D;
+      window.initTask13D = function patchedV3InitTask13D() {
+        if (typeof prevInitTask13D === 'function') {
+          prevInitTask13D();
+        }
+        if (threeScene && threeScene.children) {
+          let dirIdx = 0;
+          threeScene.children.forEach(obj => {
+            if (obj.isAmbientLight) {
+              obj.intensity = 0.58;
+            } else if (obj.isDirectionalLight) {
+              if (dirIdx === 0) {
+                obj.position.set(85, 58, 40);
+                obj.intensity = 0.96;
+              } else {
+                obj.position.set(-70, 36, -50);
+                obj.intensity = 0.28;
+              }
+              dirIdx++;
+            }
+          });
+        }
+      };
+    })();
+  </script>
 </body>
 </html>
