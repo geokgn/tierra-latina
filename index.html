@@ -9261,5 +9261,1956 @@
       };
     })();
   </script>
+<!-- =========================================================================
+       課前引起動機修補積木 v4（6 題真實照片＋方式 A 進站彈窗版）：
+       《拉丁生活謠言終結者：日常小物 × 地理迷思 ○／✕ 挑戰（共 6 關）》
+       - 完整融合提案 2（日常小物解碼）與提案 5（地理謠言終結者 ○／✕ 破冰）
+       - 全面採用已驗證 Wikimedia Commons 真實實景照（照片上不放提示與說明）
+       - 採方式 A 進站浮動彈窗，100% 不更動原有頁首、分頁、地圖與 100 分計分
+       ========================================================================= -->
+  <style id="p4-warmup-css">
+    #p4-warmup-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1600;
+      background: rgba(12, 30, 22, 0.8);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      font-family: "Noto Sans TC", Inter, sans-serif;
+    }
+    #p4-warmup-modal.p4-open {
+      display: flex;
+      animation: p4FadeIn 0.22s ease;
+    }
+    @keyframes p4FadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .p4-dialog {
+      width: 100%;
+      max-width: 760px;
+      max-height: 93vh;
+      max-height: 93dvh;
+      background-color: #FFFDF7;
+      border: 2.5px solid #132D21;
+      border-radius: 20px;
+      box-shadow: 0 22px 54px rgba(12, 30, 22, 0.48);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #1F2D24;
+    }
+    .p4-header {
+      background: linear-gradient(135deg, #132D21 0%, #1B3B2B 100%);
+      color: #FFFDF7;
+      padding: 13px 20px;
+      border-bottom: 3px solid #C48E2F;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .p4-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      background: rgba(196, 142, 47, 0.22);
+      border: 1px solid rgba(196, 142, 47, 0.75);
+      color: #F5C953;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .p4-title {
+      margin: 0;
+      font-family: "Noto Serif TC", serif;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #FFFDF7;
+    }
+    .p4-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 253, 247, 0.3);
+      background: rgba(255, 253, 247, 0.12);
+      color: #FFFDF7;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease;
+    }
+    .p4-close-btn:hover {
+      background: rgba(255, 253, 247, 0.25);
+    }
+    .p4-body {
+      padding: 14px 20px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      flex: 1;
+      background-color: #FFFDF7;
+    }
+    .p4-progress-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .p4-step-dots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .p4-dot {
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #ECE3CE;
+      color: #132D21;
+      border: 1.5px solid #D9CBB0;
+    }
+    .p4-dot.active {
+      background: #1B3B2B;
+      color: #F5C953;
+      border-color: #132D21;
+    }
+    .p4-dot.done-ok {
+      background: #E3EFE8;
+      color: #15573A;
+      border-color: #2D6A4F;
+    }
+    .p4-dot.done-miss {
+      background: #FDECEB;
+      color: #9A2B1E;
+      border-color: #C46234;
+    }
+
+    /* 真實照片＋敘述題目卡 */
+    .p4-card-stage {
+      position: relative;
+      background: #F7F2E7;
+      border: 2px solid #D9CBB0;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 13px;
+    }
+    .p4-photo-hero {
+      position: relative;
+      width: 100%;
+      height: 225px;
+      background-color: #122E22;
+      overflow: hidden;
+    }
+    .p4-photo-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    /* 雙圖並排對照模式（第 3、4、5 關） */
+    .p4-photo-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px;
+      width: 100%;
+      height: 100%;
+      background-color: #132D21;
+    }
+    .p4-split-pane {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .p4-card-content {
+      padding: 13px 16px 14px;
+    }
+    .p4-topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(168, 75, 42, 0.13);
+      color: #A84B2A;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+    .p4-statement {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.56;
+      color: #132D21;
+    }
+
+    /* 揭曉真相／謠言浮水印章 */
+    .p4-stamp {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 6;
+      padding: 5px 13px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      transform: rotate(6deg);
+      border: 2.5px solid;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.32);
+      animation: p4StampPop 0.24s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+    @keyframes p4StampPop {
+      from { opacity: 0; transform: scale(1.6) rotate(-4deg); }
+      to { opacity: 1; transform: scale(1) rotate(6deg); }
+    }
+    .p4-stamp.truth {
+      background: rgba(236, 253, 245, 0.96);
+      color: #15803D;
+      border-color: #15803D;
+    }
+    .p4-stamp.myth {
+      background: rgba(254, 242, 242, 0.96);
+      color: #B91C1C;
+      border-color: #B91C1C;
+    }
+
+    /* 大型 ○／✕ 雙按鈕列 */
+    .p4-tf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .p4-tf-btn {
+      min-height: 72px;
+      padding: 11px 15px;
+      border-radius: 14px;
+      border: 2.5px solid #D9CBB0;
+      background-color: #FFFFFF;
+      color: #132D21;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: all 0.16s ease;
+      touch-action: manipulation;
+    }
+    .p4-tf-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(19, 45, 33, 0.13);
+    }
+    .p4-tf-btn.btn-true:hover:not(:disabled) {
+      border-color: #15803D;
+      background-color: #ECFDF5;
+    }
+    .p4-tf-btn.btn-false:hover:not(:disabled) {
+      border-color: #B91C1C;
+      background-color: #FEF2F2;
+    }
+    .p4-tf-btn:disabled {
+      cursor: default;
+    }
+    .p4-tf-symbol {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      font-size: 23px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-true .p4-tf-symbol {
+      background: #E3EFE8;
+      color: #15803D;
+      border: 2px solid #86EFAC;
+    }
+    .btn-false .p4-tf-symbol {
+      background: #FDECEB;
+      color: #B91C1C;
+      border: 2px solid #FCA5A5;
+    }
+    .p4-tf-text {
+      text-align: left;
+    }
+    .p4-tf-main {
+      display: block;
+      font-size: 16.5px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .p4-tf-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #526158;
+      margin-top: 2px;
+    }
+    .p4-tf-btn.is-correct {
+      border-color: #15803D;
+      background-color: #ECFDF5;
+      color: #064E3B;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.18);
+    }
+    .p4-tf-btn.is-wrong {
+      border-color: #B91C1C;
+      background-color: #FEF2F2;
+      color: #7F1D1D;
+    }
+    .p4-tf-btn.is-dim {
+      opacity: 0.45;
+    }
+
+    .p4-feedback {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 13px;
+      font-size: 14px;
+      line-height: 1.6;
+      border: 1.5px solid #D9CBB0;
+      display: none;
+    }
+    .p4-feedback.show {
+      display: block;
+    }
+    .p4-feedback.ok {
+      background-color: #ECFDF5;
+      border-color: #34D399;
+      color: #064E3B;
+    }
+    .p4-feedback.miss {
+      background-color: #FFFBEB;
+      border-color: #F59E0B;
+      color: #78350F;
+    }
+    .p4-clue-pill {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      background-color: #132D21;
+      color: #F5C953;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* 結算總覽 2×3 實景縮圖密碼牆（6 題） */
+    .p4-summary-box {
+      text-align: center;
+      padding: 4px 2px;
+    }
+    .p4-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 13px;
+      text-align: left;
+    }
+    .p4-summary-item {
+      background: #F7F2E7;
+      border: 1.5px solid #D9CBB0;
+      border-radius: 13px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .p4-summary-thumb {
+      width: 60px;
+      height: 50px;
+      border-radius: 9px;
+      background: #122E22;
+      border: 1.5px solid #C48E2F;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .p4-summary-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .p4-footer {
+      padding: 11px 20px;
+      background-color: #F7F2E7;
+      border-top: 1.5px solid #D9CBB0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .p4-btn-primary {
+      min-height: 42px;
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: none;
+      background-color: #1B3B2B;
+      color: #FFFDF7;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+    .p4-btn-primary:hover { background-color: #132D21; }
+    .p4-btn-primary:active { transform: scale(0.97); }
+    .p4-btn-accent { background-color: #C48E2F; color: #0C1E16; }
+    .p4-btn-accent:hover { background-color: #B07C22; }
+    .p4-btn-ghost {
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #D9CBB0;
+      background-color: #FFFDF7;
+      color: #132D21;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .p4-btn-ghost:hover { background-color: #ECE3CE; }
+
+    /* 頁尾低調重開鈕 */
+    #p4-reopen-footer-btn {
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(196, 142, 47, 0.65);
+      background: rgba(27, 59, 43, 0.85);
+      color: #F5C953;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #p4-reopen-footer-btn:hover {
+      background: #C48E2F;
+      color: #0C1E16;
+    }
+
+    /* 電子白板模式自動放大照片與字體 */
+    body.whiteboard-mode .p4-dialog { max-width: 900px; border-width: 3px; }
+    body.whiteboard-mode .p4-title { font-size: 24px; }
+    body.whiteboard-mode .p4-photo-hero { height: 275px; }
+    body.whiteboard-mode .p4-statement { font-size: 20px; }
+    body.whiteboard-mode .p4-tf-btn { min-height: 88px; }
+    body.whiteboard-mode .p4-tf-main { font-size: 19px; }
+    body.whiteboard-mode .p4-feedback { font-size: 16.5px; }
+
+    @media (max-width: 639px) {
+      .p4-header { padding: 11px 14px; }
+      .p4-title { font-size: 17px; }
+      .p4-body { padding: 11px 14px; }
+      .p4-photo-hero { height: 170px; }
+      .p4-card-content { padding: 11px 12px; }
+      .p4-statement { font-size: 15px; }
+      .p4-tf-grid { gap: 8px; }
+      .p4-tf-btn { min-height: 66px; padding: 9px; gap: 8px; }
+      .p4-tf-symbol { width: 34px; height: 34px; font-size: 19px; }
+      .p4-tf-main { font-size: 15px; }
+      .p4-summary-grid { grid-template-columns: 1fr; }
+      .p4-footer { padding: 10px 14px; }
+    }
+  </style>
+
+  <script id="p4-warmup-script">
+    (() => {
+      'use strict';
+
+      // 若課堂上希望「每次按重新整理就自動彈出」，請把 true 改為 false
+      const REMEMBER_CLOSED_IN_SESSION = true;
+      const SESSION_KEY = 'tierra_latina_warmup_myth6_photo_v1';
+
+      // 離線終極防破圖（僅在主圖與備援圖雙雙無法連線時啟用）
+      function makeOfflineSvgDataUrl(label) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320"><rect width="600" height="320" fill="#1B3B2B"/><text x="300" y="168" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#F5C953">${label}</text></svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      /* -----------------------------------------------------------------------
+         6 關「真實照片 × 日常小物 × 地理迷思 ○／✕ 終結者」（3 真相、3 謠言）
+         所有圖片皆為 Wikimedia Commons 已驗證之真實實景檔案＋備援圖（照片上無提示文字）
+         ----------------------------------------------------------------------- */
+      const MYTH_CARDS = [
+        {
+          id: 'c1',
+          photos: [
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hernando_Siles_Stadium_-_La_Paz.jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Machu_Picchu,_Peru.jpg?width=900',
+              alt: '玻利維亞拉巴斯赫爾南多西萊斯體育場實景'
+            }
+          ],
+          shortTitle: '⚽ 玻利維亞魔鬼主場',
+          shortNote: '安地斯高原 3,600m・低氧涼爽',
+          topic: '第 1 關｜⚽ 世足賽「玻利維亞魔鬼主場」',
+          statement: '「客隊球員到玻利維亞踢世足資格賽時，賽前常得吸氧氣瓶，是因為這座主場蓋在『海拔約 3,600 公尺的安地斯高原』，空氣稀薄且比低地涼爽。」',
+          isTrue: true,
+          explain: '完全正確！拉巴斯坐落在安地斯山脈高聳的新褶曲高地，空氣稀薄讓外隊球員極易喘不過氣；但低緯高地涼爽宜居，正是玻利維亞、厄瓜多、哥倫比亞與墨西哥等國首都都建在高原上的主因！',
+          clue: '破案線索藏在【TASK 1 西部新褶曲山脈】與【TASK 2 高地氣候】'
+        },
+        {
+          id: 'c2',
+          photos: [
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fresh_Cherries_(Unsplash).jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vi%C3%B1a_Casa_Silva_-_Vi%C3%B1edo_Angostura_Vineyard.jpg?width=900',
+              alt: '新鮮紅櫻桃實景特寫'
+            }
+          ],
+          shortTitle: '🍒 過年智利新鮮櫻桃',
+          shortNote: '南半球夏乾冬雨・北側仍在北半球',
+          topic: '第 2 關｜🍒 過年超市「智利新鮮櫻桃」',
+          statement: '「臺灣冬天過年能買到剛採收的智利櫻桃，是因為『整個中南美洲都在南半球』，所以全拉丁美洲 12 月過聖誕節都是夏天。」',
+          isTrue: false,
+          explain: '抓到陷阱了嗎？前半句沒錯——智利位在南半球（12～2 月正值盛夏）且屬「溫帶地中海型氣候」，夏季晴朗乾燥讓櫻桃與葡萄極甜；但「全區都在南半球」是錯的！墨西哥、中美地峽與加勒比海都在北半球，12 月同樣是冬天！',
+          clue: '破案線索藏在【TASK 0 南方區域分布】與【TASK 2 智利地中海型氣候】'
+        },
+        {
+          id: 'c3',
+          photos: [
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_the_Amazon_Rainforest.jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Panorama_Cerrado_Wiki.jpg?width=900',
+              alt: '巴西亞馬孫熱帶雨林空拍實景'
+            },
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cidade_Maravilhosa.jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Iguazu_D%C3%A9cembre_2007_-_Panorama_5.jpg?width=900',
+              alt: '巴西里約熱內盧東南沿海都會實景'
+            }
+          ],
+          shortTitle: '🇧🇷 巴西人口分布之謎',
+          shortNote: '人口集中東南沿海與巴西高原',
+          topic: '第 3 關｜🇧🇷 巴西嘉年華與「雨林大國人口之謎」',
+          statement: '「巴西擁有全世界面積最大的亞馬孫熱帶雨林，因此大多數巴西人與主要大都市也都集中在平坦廣闊的亞馬孫平原裡。」',
+          isTrue: false,
+          explain: '這是最常見的迷思！亞馬孫平原終年高溫多雨、林木茂密且蚊蟲多，其實地廣人稀；絕大多數巴西人反而集中在開發較早、氣候相對宜人的「東南沿海」（如里約熱內盧、聖保羅）與「巴西高原」上！',
+          clue: '破案線索藏在【TASK 1 亞馬孫平原與巴西高原】與【TASK 2 氣候分區圖】'
+        },
+        {
+          id: 'c4',
+          photos: [
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Salar_de_Atacama_Lithium_salt_ponds_2018.jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Salar_de_Uyuni,_Bolivia,_2016-02-04,_DD_10-12_HDR.JPG?width=900',
+              alt: 'NASA 智利阿塔卡馬鹽湖鋰礦蒸發池空拍實景'
+            },
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Atrapanieblas_en_Alto_Patache.jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Valle_de_la_Luna,_desierto_de_Atacama.JPG?width=900',
+              alt: '智利北部亞他加馬沙漠海岸捕霧網實景'
+            }
+          ],
+          shortTitle: '🔋 鋰礦鹽湖 ＆ 捕霧網',
+          shortNote: '乾燥鹽沼鋰礦＋秘魯涼流濃霧取水',
+          topic: '第 4 關｜🔋 電動車「白色黃金鋰礦」＆ 💧 沙漠捕霧網',
+          statement: '「電動車電池必備的『鋰礦』大量蘊藏在安地斯極乾鹽沼裡；而在鄰近幾乎不下雨的智利北部沿海，居民架起細網就能收集到淡水。」',
+          isTrue: true,
+          explain: '完全正確！玻利維亞烏尤尼與智利阿塔卡馬鹽湖是乾燥氣候下蒸發濃縮而成的世界級鋰礦寶庫；而鄰近的智利北部沿海受「秘魯涼流」影響常起平流濃霧，居民真的靠架設「捕霧網」攔截海霧凝結出淡水！',
+          clue: '破案線索藏在【TASK 1 烏尤尼鹽湖】與【TASK 2 秘魯涼流與沙漠捕霧網】'
+        },
+        {
+          id: 'c5',
+          photos: [
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bosque_valdiviano.jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ushuaia_from_the_bay.jpg?width=900',
+              alt: '智利南部瓦爾迪維亞溫帶雨林實景'
+            },
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Estepa_patagonica.jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Valle_de_la_Luna,_desierto_de_Atacama.JPG?width=900',
+              alt: '阿根廷巴塔哥尼亞乾燥高原草原實景'
+            }
+          ],
+          shortTitle: '🧭 南緯 45° 東西岸對決',
+          shortNote: '安地斯阻擋西風・西濕東乾雨影',
+          topic: '第 5 關｜🧭 南緯 45° 旅遊：「同緯度東西岸氣候差不多？」',
+          statement: '「智利南部與阿根廷巴塔哥尼亞都在南緯 45° 附近、也都面向大海，因此兩地的降水量與自然風景應該差不多。」',
+          isTrue: false,
+          explain: '完全相反！南緯 40° 以上終年盛行強勁西風，太平洋水氣撞上高聳的安地斯山脈，在西側智利降下豐沛地形雨（形成蒼鬱溫帶雨林）；翻過山脈到東側阿根廷巴塔哥尼亞已成乾熱雨影區，變成乾燥荒漠草原！',
+          clue: '破案線索藏在【TASK 1 巴塔哥尼亞高原】與【TASK 2 盛行西風與雨溫圖】'
+        },
+        {
+          id: 'c6',
+          photos: [
+            {
+              url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Coffee_farm_in_Colombia.jpg?width=900',
+              fallback: 'https://commons.wikimedia.org/wiki/Special:FilePath/Paisaje_agavero_(Tequila,_Jalisco)_I.jpg?width=900',
+              alt: '哥倫比亞安地斯山區高山咖啡莊園實景'
+            }
+          ],
+          shortTitle: '☕ 中南美高山單品咖啡',
+          shortNote: '海拔 1,000–2,000m 溫帶黃金區',
+          topic: '第 6 關｜☕ 超商與手搖飲「中南美高山單品咖啡」',
+          statement: '「哥倫比亞與中美洲的高品質單品咖啡，大多栽種在海拔 1,000～2,000 公尺的溫帶山坡而非炎熱平地，是因為高地較涼爽且溫差大利於熟成。」',
+          isTrue: true,
+          explain: '答對了！雖然地處熱帶低緯，但對流層每上升 1,000 公尺氣溫約降 6°C。海拔 1,000～2,000 公尺的「溫帶」山坡氣候溫和涼爽，成了咖啡與玉米的黃金產區；海平面熱帶低地則種植香蕉、可可與甘蔗，這就是中南美洲經典的「垂直自然帶」！',
+          clue: '破案線索藏在【TASK 2 安地斯山脈北段垂直分布連連看】'
+        }
+      ];
+
+      let stepIdx = 0; // 0..5 為題目，6 為結算頁
+      let answers = {}; // { cardId: { chosen: boolean, correct: boolean } }
+      let preloaded = false;
+
+      function preloadCardPhotos() {
+        if (preloaded) return;
+        preloaded = true;
+        MYTH_CARDS.forEach(card => {
+          card.photos.forEach(p => {
+            const img = new Image();
+            img.src = p.url;
+          });
+        });
+      }
+
+      function attachImageFallback(imgEl, fallbackUrl, offlineLabel) {
+        if (!imgEl) return;
+        imgEl.addEventListener('error', () => {
+          if (imgEl.dataset.fbStep !== '1' && fallbackUrl) {
+            imgEl.dataset.fbStep = '1';
+            imgEl.src = fallbackUrl;
+          } else if (imgEl.dataset.fbStep !== '2') {
+            imgEl.dataset.fbStep = '2';
+            imgEl.src = makeOfflineSvgDataUrl(offlineLabel || '實景照片');
+          }
+        });
+      }
+
+      function markSeenInSession() {
+        if (!REMEMBER_CLOSED_IN_SESSION) return;
+        try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_) {}
+      }
+
+      function hasSeenInSession() {
+        if (!REMEMBER_CLOSED_IN_SESSION) return false;
+        try { return sessionStorage.getItem(SESSION_KEY) === '1'; } catch (_) { return false; }
+      }
+
+      function buildModalDOM() {
+        if (document.getElementById('p4-warmup-modal')) return;
+        const overlay = document.createElement('div');
+        overlay.id = 'p4-warmup-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-labelledby', 'p4-modal-title');
+        overlay.innerHTML = `
+          <div class="p4-dialog">
+            <div class="p4-header">
+              <div>
+                <div class="p4-eyebrow">🔍 課前暖身（6 題 ○／✕ 破冰・不計入 100 分）</div>
+                <h2 id="p4-modal-title" class="p4-title">拉丁生活謠言終結者：日常小物 × 地理迷思挑戰</h2>
+              </div>
+              <button type="button" class="p4-close-btn" id="p4-btn-x" aria-label="關閉暖身視窗" title="略過並進入課程">✕</button>
+            </div>
+            <div class="p4-body" id="p4-modal-body"></div>
+            <div class="p4-footer" id="p4-modal-footer"></div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeWarmupModal();
+        });
+        document.getElementById('p4-btn-x').addEventListener('click', closeWarmupModal);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && overlay.classList.contains('p4-open')) {
+            closeWarmupModal();
+          }
+        });
+      }
+
+      function resetRound() {
+        stepIdx = 0;
+        answers = {};
+      }
+
+      function renderStep() {
+        const body = document.getElementById('p4-modal-body');
+        const footer = document.getElementById('p4-modal-footer');
+        if (!body || !footer) return;
+
+        // 結算畫面（6 題 2×3 實景縮圖密碼牆）
+        if (stepIdx >= MYTH_CARDS.length) {
+          const okCount = Object.values(answers).filter(a => a.correct).length;
+          const headline = okCount === MYTH_CARDS.length
+            ? '6 題全破！你是火眼金睛的「拉丁大地謠言終結者」！'
+            : (okCount >= 4
+              ? '表現超亮眼！生活中的小物與迷思都藏著拉丁地理密碼！'
+              : '直覺被這些常見地理迷思騙到了吧？快進課程用地圖找證據！');
+
+          const gridHtml = MYTH_CARDS.map((card, idx) => {
+            const stampText = card.isTrue ? '⭕ 真相' : '❌ 謠言';
+            const stampColor = card.isTrue ? '#15803D' : '#B91C1C';
+            const thumb = card.photos[0];
+            return `
+              <div class="p4-summary-item">
+                <div class="p4-summary-thumb">
+                  <img id="p4-sum-img-${idx}" src="${thumb.url}" alt="${thumb.alt}" />
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-size:12.5px; font-weight:900; color:#132D21;">
+                    ${card.shortTitle}
+                    <span style="margin-left:4px; font-size:11px; color:${stampColor};">${stampText}</span>
+                  </div>
+                  <div style="font-size:11.5px; color:#526158; margin-top:2px;">${card.shortNote}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          body.innerHTML = `
+            <div class="p4-summary-box">
+              <div style="display:inline-block; padding:4px 12px; border-radius:9999px; background:#FBF3DF; border:1.5px solid #C48E2F; color:#9A6B1F; font-size:12.5px; font-weight:900; margin-bottom:8px;">
+                🏆 破冰挑戰完成｜答對 ${okCount} / ${MYTH_CARDS.length} 題
+              </div>
+              <h3 style="margin:0 0 6px; font-family:'Noto Serif TC',serif; font-size:18.5px; font-weight:900; color:#132D21;">${headline}</h3>
+              <p style="margin:0; font-size:13px; color:#355041;">這 6 個日常話題與迷思，背後全由中南美洲多樣的地形、氣壓帶、風系與洋流所決定：</p>
+              <div class="p4-summary-grid">${gridHtml}</div>
+            </div>
+          `;
+
+          MYTH_CARDS.forEach((card, idx) => {
+            attachImageFallback(document.getElementById(`p4-sum-img-${idx}`), card.photos[0].fallback, card.shortTitle);
+          });
+
+          footer.innerHTML = `
+            <button type="button" class="p4-btn-ghost" id="p4-btn-replay">↺ 再挑戰一次</button>
+            <button type="button" class="p4-btn-primary p4-btn-accent" id="p4-btn-start">🚀 帶著好奇心進入 TASK 0 課程</button>
+          `;
+          document.getElementById('p4-btn-replay').addEventListener('click', () => {
+            resetRound();
+            renderStep();
+          });
+          document.getElementById('p4-btn-start').addEventListener('click', () => {
+            closeWarmupModal();
+            if (typeof switchTab === 'function') switchTab(0);
+          });
+          return;
+        }
+
+        const card = MYTH_CARDS[stepIdx];
+        const rec = answers[card.id] || null;
+        const answered = rec !== null;
+
+        const dotsHtml = MYTH_CARDS.map((item, idx) => {
+          let cls = 'p4-dot';
+          if (idx === stepIdx) cls += ' active';
+          else if (answers[item.id]?.correct === true) cls += ' done-ok';
+          else if (answers[item.id]?.correct === false) cls += ' done-miss';
+          return `<span class="${cls}">第 ${idx + 1} 關</span>`;
+        }).join('');
+
+        let trueBtnCls = 'p4-tf-btn btn-true';
+        let falseBtnCls = 'p4-tf-btn btn-false';
+        if (answered) {
+          if (card.isTrue) {
+            trueBtnCls += ' is-correct';
+            falseBtnCls += rec.chosen === false ? ' is-wrong' : ' is-dim';
+          } else {
+            falseBtnCls += ' is-correct';
+            trueBtnCls += rec.chosen === true ? ' is-wrong' : ' is-dim';
+          }
+        }
+
+        const stampHtml = answered
+          ? `<div class="p4-stamp ${card.isTrue ? 'truth' : 'myth'}">${card.isTrue ? '⭕ 真相認證' : '❌ 謠言終結'}</div>`
+          : '';
+
+        // 單圖全幅 vs. 雙圖並排對照（照片上完全不疊加提示與說明文字）
+        let photoHtml = '';
+        if (card.photos.length === 2) {
+          photoHtml = `
+            <div class="p4-photo-split">
+              <div class="p4-split-pane">
+                <img id="p4-hero-img-0" src="${card.photos[0].url}" alt="${card.photos[0].alt}" />
+              </div>
+              <div class="p4-split-pane">
+                <img id="p4-hero-img-1" src="${card.photos[1].url}" alt="${card.photos[1].alt}" />
+              </div>
+            </div>
+          `;
+        } else {
+          photoHtml = `<img id="p4-hero-img-0" src="${card.photos[0].url}" alt="${card.photos[0].alt}" />`;
+        }
+
+        body.innerHTML = `
+          <div class="p4-progress-row">
+            <div class="p4-step-dots">${dotsHtml}</div>
+            <span style="font-size:12px; font-weight:700; color:#355041;">你覺得這句話是真相還是謠言？</span>
+          </div>
+
+          <div class="p4-card-stage">
+            <div class="p4-photo-hero">
+              ${photoHtml}
+              ${stampHtml}
+            </div>
+            <div class="p4-card-content">
+              <div class="p4-topic-pill">${card.topic}</div>
+              <p class="p4-statement">${card.statement}</p>
+            </div>
+          </div>
+
+          <div class="p4-tf-grid">
+            <button type="button" class="${trueBtnCls}" id="p4-choose-true" ${answered ? 'disabled' : ''}>
+              <span class="p4-tf-symbol">○</span>
+              <span class="p4-tf-text">
+                <span class="p4-tf-main">這是真相！</span>
+                <span class="p4-tf-sub">敘述完全符合地理事實</span>
+              </span>
+            </button>
+            <button type="button" class="${falseBtnCls}" id="p4-choose-false" ${answered ? 'disabled' : ''}>
+              <span class="p4-tf-symbol">✕</span>
+              <span class="p4-tf-text">
+                <span class="p4-tf-main">這是謠言！</span>
+                <span class="p4-tf-sub">裡面藏著地理迷思陷阱</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="p4-feedback ${answered ? (rec.correct ? 'show ok' : 'show miss') : ''}">
+            <strong>${answered && rec.correct ? '✔ 破解成功！' : '💡 差一點就識破了！'}</strong> ${card.explain}
+            <div><span class="p4-clue-pill">🔎 ${card.clue}</span></div>
+          </div>
+        `;
+
+        // 掛載雙重防破圖備援
+        card.photos.forEach((p, i) => {
+          attachImageFallback(document.getElementById(`p4-hero-img-${i}`), p.fallback, card.shortTitle);
+        });
+
+        if (!answered) {
+          document.getElementById('p4-choose-true').addEventListener('click', () => submitChoice(true));
+          document.getElementById('p4-choose-false').addEventListener('click', () => submitChoice(false));
+        }
+
+        footer.innerHTML = `
+          <button type="button" class="p4-btn-ghost" id="p4-btn-skip">略過暖身，直接進入課程</button>
+          ${
+            answered
+              ? `<button type="button" class="p4-btn-primary" id="p4-btn-next">${stepIdx < MYTH_CARDS.length - 1 ? `下一關（第 ${stepIdx + 2} / 6 關）➔` : '查看 6 大生活地理密碼 ➔'}</button>`
+              : `<span style="font-size:12.5px; font-weight:700; color:#6B5B45;">請點選「○ 真相」或「✕ 謠言」立即揭曉</span>`
+          }
+        `;
+
+        document.getElementById('p4-btn-skip').addEventListener('click', closeWarmupModal);
+        const nextBtn = document.getElementById('p4-btn-next');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            stepIdx++;
+            renderStep();
+            body.scrollTop = 0;
+          });
+        }
+      }
+
+      function submitChoice(val) {
+        const card = MYTH_CARDS[stepIdx];
+        if (!card || answers[card.id]) return;
+        answers[card.id] = {
+          chosen: val,
+          correct: val === card.isTrue
+        };
+        renderStep();
+      }
+
+      function openWarmupModal(forceReset = true) {
+        preloadCardPhotos();
+        buildModalDOM();
+        if (forceReset) resetRound();
+        if (typeof closeTeacherModal === 'function') closeTeacherModal();
+        renderStep();
+        const overlay = document.getElementById('p4-warmup-modal');
+        if (overlay) overlay.classList.add('p4-open');
+      }
+
+      function closeWarmupModal() {
+        const overlay = document.getElementById('p4-warmup-modal');
+        if (overlay) overlay.classList.remove('p4-open');
+        markSeenInSession();
+        setTimeout(() => {
+          if (typeof invalidateVisibleMaps === 'function') invalidateVisibleMaps();
+        }, 80);
+      }
+
+      // 頁尾與教師後台加入低調重開按鈕（方便課堂不同班級重複開啟）
+      function injectReopenTriggers() {
+        const footerEl = document.querySelector('footer');
+        if (footerEl && !document.getElementById('p4-reopen-footer-btn')) {
+          const btn = document.createElement('button');
+          btn.id = 'p4-reopen-footer-btn';
+          btn.type = 'button';
+          btn.textContent = '🔍 重開課前暖身：拉丁生活謠言終結者（6 題）';
+          btn.addEventListener('click', () => openWarmupModal(true));
+          footerEl.appendChild(btn);
+        }
+
+        const teacherUnlocked = document.getElementById('teacher-unlocked-view');
+        if (teacherUnlocked && !document.getElementById('p4-teacher-reopen-btn')) {
+          const firstBox = teacherUnlocked.firstElementChild;
+          if (firstBox) {
+            const tBtn = document.createElement('button');
+            tBtn.id = 'p4-teacher-reopen-btn';
+            tBtn.type = 'button';
+            tBtn.className = 'w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-ochre-500 hover:bg-ochre-600 text-forest-950 text-xs font-bold transition';
+            tBtn.textContent = '🔍 課堂重開：課前暖身《拉丁生活謠言終結者（6 題）》彈窗';
+            tBtn.addEventListener('click', () => openWarmupModal(true));
+            firstBox.appendChild(tBtn);
+          }
+        }
+      }
+
+      window.WarmupActivity = {
+        open: () => openWarmupModal(true),
+        close: closeWarmupModal
+      };
+
+      window.addEventListener('load', () => {
+        try {
+          injectReopenTriggers();
+          if (!hasSeenInSession()) {
+            setTimeout(() => openWarmupModal(true), 220);
+          }
+        } catch (err) {
+          console.error('[WarmupActivity] init failed:', err);
+        }
+      });
+    })();
+  </script>
+  <!-- =========================================================================
+       全站答題音效修補積木 v5.1（修正版・Web Audio API 零外部音檔）：
+       1. 修復課前暖身 6 題彈窗時序問題，確保每題答對／答錯與結算皆正常發聲
+       2. 強化 Chrome / iOS Safari / 協作平台 iframe 非同步音訊解鎖，不再吞音
+       3. 提升音量至清晰溫潤水準，並於頂部工具列提供「🔊 音效：開／🔇 靜音中」切換鈕
+       ========================================================================= -->
+  <script id="p5-quiz-sound-script">
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'tierra_latina_sound_enabled_v1';
+      let audioCtx = null;
+      let audioUnlocked = false;
+      let soundEnabled = true;
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === '0') soundEnabled = false;
+      } catch (_) {}
+
+      /* -----------------------------------------------------------------------
+         一、Web Audio API 音訊引擎（非同步安全啟動＋iOS Safari 解鎖）
+         ----------------------------------------------------------------------- */
+      function getOrCreateAudioCtx() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!audioCtx) {
+            audioCtx = new AudioCtx();
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function unlockAudio() {
+        if (!soundEnabled) return;
+        const ctx = getOrCreateAudioCtx();
+        if (!ctx) return;
+        try {
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          if (!audioUnlocked) {
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+            audioUnlocked = true;
+          }
+        } catch (_) {}
+      }
+
+      // 等 AudioContext 確定進入 running 狀態再排程音符，避免首聲被瀏覽器吃掉
+      function playNotes(noteList) {
+        if (!soundEnabled) return;
+        const ctx = getOrCreateAudioCtx();
+        if (!ctx) return;
+
+        const schedule = () => {
+          try {
+            const baseTime = ctx.currentTime + 0.015;
+            noteList.forEach(n => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              const startT = baseTime + (n.offset || 0);
+              const dur = n.dur || 0.22;
+              const peak = n.gain || 0.34;
+
+              osc.type = n.type || 'triangle';
+              osc.frequency.setValueAtTime(n.freq, startT);
+
+              gain.gain.setValueAtTime(0.0001, startT);
+              gain.gain.linearRampToValueAtTime(peak, startT + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+
+              osc.start(startT);
+              osc.stop(startT + dur + 0.03);
+            });
+          } catch (_) {}
+        };
+
+        if (ctx.state === 'running') {
+          schedule();
+        } else {
+          ctx.resume().then(schedule).catch(() => {});
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         二、5 種教室友善音效定義（清晰溫潤音量）
+         ----------------------------------------------------------------------- */
+      const SoundFX = {
+        // 1. 答對：清脆上升叮咚（C5 -> E5 -> G5）
+        correct() {
+          playNotes([
+            { freq: 523.25, offset: 0.00, dur: 0.18, type: 'triangle', gain: 0.34 },
+            { freq: 659.25, offset: 0.08, dur: 0.20, type: 'triangle', gain: 0.36 },
+            { freq: 783.99, offset: 0.16, dur: 0.32, type: 'sine',     gain: 0.36 }
+          ]);
+        },
+
+        // 2. 答錯／未全對：柔和低音提示（E4 -> C4，不刺耳）
+        wrong() {
+          playNotes([
+            { freq: 329.63, offset: 0.00, dur: 0.20, type: 'triangle', gain: 0.32 },
+            { freq: 261.63, offset: 0.12, dur: 0.32, type: 'sine',     gain: 0.34 }
+          ]);
+        },
+
+        // 3. 漏選或尚未配對完畢提醒：輕柔雙點音
+        warn() {
+          playNotes([
+            { freq: 440.00, offset: 0.00, dur: 0.10, type: 'sine', gain: 0.26 },
+            { freq: 440.00, offset: 0.12, dur: 0.12, type: 'sine', gain: 0.26 }
+          ]);
+        },
+
+        // 4. 單元全對／暖身破關慶祝：明亮四音琶音（C5 -> E5 -> G5 -> C6）
+        fanfare() {
+          playNotes([
+            { freq: 523.25, offset: 0.00, dur: 0.18, type: 'triangle', gain: 0.32 },
+            { freq: 659.25, offset: 0.08, dur: 0.18, type: 'triangle', gain: 0.32 },
+            { freq: 783.99, offset: 0.16, dur: 0.20, type: 'triangle', gain: 0.34 },
+            { freq: 1046.50, offset: 0.24, dur: 0.45, type: 'sine',    gain: 0.36 }
+          ]);
+        },
+
+        // 5. 全站總分達成 100 / 100 分大滿貫勝利和弦
+        grandVictory() {
+          playNotes([
+            { freq: 523.25,  offset: 0.00, dur: 0.22, type: 'triangle', gain: 0.32 },
+            { freq: 659.25,  offset: 0.08, dur: 0.22, type: 'triangle', gain: 0.32 },
+            { freq: 783.99,  offset: 0.16, dur: 0.22, type: 'triangle', gain: 0.34 },
+            { freq: 987.77,  offset: 0.24, dur: 0.24, type: 'triangle', gain: 0.34 },
+            { freq: 1046.50, offset: 0.32, dur: 0.65, type: 'sine',     gain: 0.36 },
+            { freq: 523.25,  offset: 0.32, dur: 0.62, type: 'sine',     gain: 0.20 },
+            { freq: 783.99,  offset: 0.32, dur: 0.62, type: 'sine',     gain: 0.18 }
+          ]);
+        },
+
+        // 切換開啟音效時的測試確認音
+        ping() {
+          playNotes([
+            { freq: 659.25, offset: 0.00, dur: 0.14, type: 'triangle', gain: 0.32 },
+            { freq: 880.00, offset: 0.08, dur: 0.22, type: 'sine',     gain: 0.32 }
+          ]);
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         三、在頂部工具列插入「🔊 音效：開／🔇 靜音中」切換按鈕
+         ----------------------------------------------------------------------- */
+      function updateSoundButtonUI() {
+        const btn = document.getElementById('btn-sound-toggle');
+        const icon = document.getElementById('p5-sound-icon');
+        const lbl = document.getElementById('p5-sound-label');
+        if (!btn || !icon || !lbl) return;
+
+        if (soundEnabled) {
+          icon.className = 'fa-solid fa-volume-high text-ochre-500';
+          lbl.textContent = '音效：開';
+          btn.style.opacity = '1';
+          btn.title = '答題音效已開啟（點擊可切換靜音）';
+        } else {
+          icon.className = 'fa-solid fa-volume-xmark text-parchment-300';
+          lbl.textContent = '靜音中';
+          btn.style.opacity = '0.78';
+          btn.title = '目前為靜音模式（點擊可開啟並試聽測試音）';
+        }
+      }
+
+      function injectToolbarSoundButton() {
+        if (document.getElementById('btn-sound-toggle')) return;
+        const wbBtn = document.getElementById('btn-whiteboard');
+        if (!wbBtn || !wbBtn.parentNode) return;
+
+        const btn = document.createElement('button');
+        btn.id = 'btn-sound-toggle';
+        btn.type = 'button';
+        btn.className = 'min-h-[40px] px-3 py-1.5 rounded-xl bg-forest-800 hover:bg-forest-700 active:scale-95 border border-forest-600 text-[13px] font-medium text-parchment-50 flex items-center gap-1.5 transition';
+        btn.innerHTML = '<i id="p5-sound-icon" class="fa-solid fa-volume-high text-ochre-500"></i><span id="p5-sound-label">音效：開</span>';
+
+        btn.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          try { localStorage.setItem(STORAGE_KEY, soundEnabled ? '1' : '0'); } catch (_) {}
+          updateSoundButtonUI();
+          if (soundEnabled) {
+            unlockAudio();
+            SoundFX.ping();
+            if (typeof showToast === 'function') showToast('已開啟答題音效（已播放測試音）', 'info');
+          } else {
+            if (typeof showToast === 'function') showToast('已切換為靜音模式', 'info');
+          }
+        });
+
+        wbBtn.parentNode.insertBefore(btn, wbBtn);
+        updateSoundButtonUI();
+      }
+
+      /* -----------------------------------------------------------------------
+         四、安全串接全站 7 大評量函式（TASK 0～TASK 3）
+         ----------------------------------------------------------------------- */
+      function getTotalScoreSafe() {
+        try {
+          if (typeof appState === 'undefined' || !appState.scores) return 0;
+          const s = appState.scores;
+          return Math.min(
+            100,
+            (s.task0Quiz || 0) +
+            (s.task1Classifier || 0) + (s.task1Quiz || 0) +
+            (s.task2Vertical || 0) + (s.task2Quiz || 0) + (s.task2Detective || 0) +
+            (s.task4Enso || 0) + (s.task4Cross || 0)
+          );
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      let activeQuizContext = null;
+      const origShowToast = window.showToast;
+      if (typeof origShowToast === 'function' && !origShowToast._p5AudioHooked) {
+        const hookedToast = function patchedAudioShowToast(message, type) {
+          if (activeQuizContext) {
+            activeQuizContext.lastType = type || 'info';
+            activeQuizContext.lastMsg = String(message || '');
+          }
+          return origShowToast.apply(this, arguments);
+        };
+        hookedToast._p5AudioHooked = true;
+        window.showToast = hookedToast;
+      }
+
+      function wrapQuizMethod(owner, methodName, celebrateOnSuccess = false) {
+        if (!owner || typeof owner[methodName] !== 'function') return;
+        const origFn = owner[methodName];
+        if (origFn._p5AudioWrapped) return;
+
+        const wrapped = function () {
+          unlockAudio();
+          const prevTotal = getTotalScoreSafe();
+          const ctx = { lastType: null, lastMsg: '' };
+          activeQuizContext = ctx;
+
+          let result;
+          try {
+            result = origFn.apply(this, arguments);
+          } finally {
+            activeQuizContext = null;
+          }
+
+          if (!soundEnabled || !ctx.lastType) return result;
+
+          const newTotal = getTotalScoreSafe();
+          if (ctx.lastType === 'warn') {
+            SoundFX.warn();
+          } else if (ctx.lastType === 'success') {
+            if (newTotal >= 100 && prevTotal < 100) {
+              SoundFX.grandVictory();
+            } else if (celebrateOnSuccess || ctx.lastMsg.includes('滿分')) {
+              SoundFX.fanfare();
+            } else {
+              SoundFX.correct();
+            }
+          } else if (ctx.lastType === 'info') {
+            SoundFX.wrong();
+          }
+          return result;
+        };
+
+        wrapped._p5AudioWrapped = true;
+        owner[methodName] = wrapped;
+      }
+
+      function bindAllQuizHooks() {
+        wrapQuizMethod(window, 'submitTask0Question', false);
+        wrapQuizMethod(window, 'gradeClassifier', true);
+        wrapQuizMethod(window, 'submitTask1Question', false);
+        if (window.Task2) {
+          wrapQuizMethod(window.Task2, 'gradeVerticalMatch', true);
+          wrapQuizMethod(window.Task2, 'submitQuiz', false);
+          wrapQuizMethod(window.Task2, 'submitDetectiveChoice', false);
+        }
+        if (window.Task4) {
+          wrapQuizMethod(window.Task4, 'submitQuestion', false);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         五、同步串接第四修補積木（課前暖身 6 題彈窗）— 已改用 setTimeout 修復時序！
+         ----------------------------------------------------------------------- */
+      ['pointerdown', 'touchstart'].forEach(evt => {
+        document.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+      });
+
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        // 1. 課前暖身彈窗：點選「○ 真相」或「✕ 謠言」
+        const tfBtn = target.closest('#p4-choose-true, #p4-choose-false');
+        if (tfBtn && !tfBtn.disabled) {
+          unlockAudio();
+          setTimeout(() => {
+            if (!soundEnabled) return;
+            const body = document.getElementById('p4-modal-body');
+            if (!body) return;
+            if (body.querySelector('.p4-feedback.show.ok')) {
+              SoundFX.correct();
+            } else if (body.querySelector('.p4-feedback.show.miss')) {
+              SoundFX.wrong();
+            }
+          }, 35);
+          return;
+        }
+
+        // 2. 課前暖身彈窗：進入 6 題結算密碼牆時播放通關慶祝音
+        const nextBtn = target.closest('#p4-btn-next');
+        if (nextBtn) {
+          unlockAudio();
+          setTimeout(() => {
+            if (!soundEnabled) return;
+            const body = document.getElementById('p4-modal-body');
+            if (body && body.querySelector('.p4-summary-box')) {
+              SoundFX.fanfare();
+            }
+          }, 35);
+        }
+      }, { capture: true });
+
+      window.QuizSoundFX = {
+        playCorrect: () => SoundFX.correct(),
+        playWrong: () => SoundFX.wrong(),
+        playWarn: () => SoundFX.warn(),
+        playFanfare: () => SoundFX.fanfare(),
+        playGrandVictory: () => SoundFX.grandVictory(),
+        test: () => { unlockAudio(); SoundFX.ping(); }
+      };
+
+      bindAllQuizHooks();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          injectToolbarSoundButton();
+          bindAllQuizHooks();
+        });
+      } else {
+        injectToolbarSoundButton();
+      }
+      window.addEventListener('load', () => {
+        injectToolbarSoundButton();
+        bindAllQuizHooks();
+      });
+    })();
+  </script>
+ <!-- =========================================================================
+       全站題目「作答即批改＋選錯可重選」修補積木 v6.1：
+       1. TASK 0～TASK 3 所有選擇題＆氣候偵探：免按送出，選對立即亮綠解說加分；
+          選錯不洩漏正解，僅紅框標記已排除選項並可立即重選直到答對
+       2. 加勒比海分類器（3 張歸位）＆ 安地斯連連看（4 組連完）：自動批改且可隨時調整重批
+       3. 完整相容 v5.1 答題音效，並提供 SCORE_ON_RETRY 計分開關
+       ========================================================================= -->
+  <style id="p6-instant-grade-css">
+    /* 隱藏各單元選擇題的「確認送出」按鈕 */
+    button[onclick^="submitTask0Question("],
+    button[onclick^="submitTask1Question("],
+    button[onclick^="Task2.submitQuiz("],
+    button[onclick^="Task4.submitQuestion("] {
+      display: none !important;
+    }
+
+    /* 隱藏分類器與垂直連連看的「批改／驗證」按鈕（保留「重新分類」與「清除重連」鈕） */
+    button[onclick="gradeClassifier()"],
+    button[onclick="Task2.gradeVerticalMatch()"] {
+      display: none !important;
+    }
+
+    /* 選錯後的柔和重試提示條 */
+    .p6-retry-banner {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background-color: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      color: #991B1B;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: p6Shake 0.28s ease;
+    }
+    @keyframes p6Shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+  </style>
+
+  <script id="p6-instant-grade-script">
+    (() => {
+      'use strict';
+
+      // true  = 選錯重選後答對照樣獲得該題分數（預設，鼓勵學生訂正理解）
+      // false = 選錯仍可重選直到選對看解析，但僅「首次作答就選對」才計入總分
+      const SCORE_ON_RETRY = true;
+
+      // true  = 加勒比海分類器與安地斯連連看在完成配對瞬間自動批改
+      const AUTO_GRADE_INTERACTIVE = true;
+
+      // 追蹤各題組已嘗試過的錯誤選項與是否曾經答錯
+      const retryState = {
+        t0Wrong: {},        // { qIdx: Set<optKey> }
+        t0HadWrong: new Set(),
+        t1Wrong: {},        // { qIdx: Set<optKey> }
+        t1HadWrong: new Set(),
+        t2Wrong: {},        // { qIdx: Set<optKey> }
+        t2HadWrong: new Set(),
+        t2CleanSolved: new Set(),
+        t4Wrong: { enso: {}, cross: {} },
+        t4HadWrong: { enso: new Set(), cross: new Set() },
+        t4CleanSolved: { enso: new Set(), cross: new Set() },
+        detectiveWrong: new Set(),
+        detectiveHadWrong: false,
+        detectiveCleanSolved: new Set()
+      };
+
+      // 九大測站專屬特徵對照（供氣候偵探在不更動原檔私密閉包下精準判別對錯）
+      const DETECTIVE_SIGNATURES = {
+        '27.0|2301': 'manaus',
+        '21.0|1477': 'brasilia',
+        '18.9|1': 'pisco',
+        '17.5|846': 'mexico',
+        '14.3|658': 'curico',
+        '10.0|1613': 'puertomontt',
+        '8.4|181': 'santacruz',
+        '15.3|363': 'sanrafael',
+        '17.9|1236': 'buenosaires'
+      };
+
+      function getWrongSet(mapObj, key) {
+        if (!mapObj[key]) mapObj[key] = new Set();
+        return mapObj[key];
+      }
+
+      function clearAllRetryState() {
+        retryState.t0Wrong = {};
+        retryState.t0HadWrong.clear();
+        retryState.t1Wrong = {};
+        retryState.t1HadWrong.clear();
+        retryState.t2Wrong = {};
+        retryState.t2HadWrong.clear();
+        retryState.t2CleanSolved.clear();
+        retryState.t4Wrong = { enso: {}, cross: {} };
+        retryState.t4HadWrong = { enso: new Set(), cross: new Set() };
+        retryState.t4CleanSolved = { enso: new Set(), cross: new Set() };
+        retryState.detectiveWrong.clear();
+        retryState.detectiveHadWrong = false;
+        retryState.detectiveCleanSolved.clear();
+      }
+
+      function playWrongHint(toastText) {
+        if (window.QuizSoundFX && typeof window.QuizSoundFX.playWrong === 'function') {
+          window.QuizSoundFX.playWrong();
+        }
+        if (typeof window.showToast === 'function') {
+          window.showToast(toastText || '這個選項不太對，請再想想看並重新選擇！', 'info');
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         共用 UI 裝飾：標記已點錯的選項紅框，並顯示「可重新選擇」提示條
+         ----------------------------------------------------------------------- */
+      function styleWrongButton(btn, isDetective = false) {
+        if (!btn) return;
+        btn.disabled = true;
+        btn.classList.remove(
+          'border-parchment-300', 'bg-white', 'hover:border-forest-700', 'hover:border-forest-800',
+          'text-forest-900', 'text-forest-950', 'border-forest-800', 'bg-forest-100/70', 'ring-2'
+        );
+        btn.classList.add('border-red-700', 'bg-red-50', 'text-red-950', 'opacity-85', 'cursor-not-allowed');
+
+        if (isDetective) {
+          const badge = btn.querySelector('.w-7.h-7');
+          if (badge) {
+            badge.classList.remove('bg-parchment-200', 'text-forest-900');
+            badge.classList.add('bg-red-700', 'text-white');
+            badge.textContent = '✘';
+          }
+        } else {
+          const badge = btn.querySelector('span:first-child');
+          if (badge) {
+            badge.classList.remove('bg-parchment-200', 'text-forest-900', 'bg-forest-800', 'text-parchment-50');
+            badge.classList.add('bg-red-700', 'text-white');
+          }
+          if (!btn.querySelector('.p6-wrong-tag')) {
+            const tag = document.createElement('span');
+            tag.className = 'p6-wrong-tag ml-auto text-xs font-bold text-red-700 shrink-0';
+            tag.textContent = '✘ 不正確';
+            btn.appendChild(tag);
+          }
+        }
+      }
+
+      function renderRetryBanner(actionWrap, wrongCount) {
+        if (!actionWrap) return;
+        const old = actionWrap.querySelector('.p6-retry-banner');
+        if (old) old.remove();
+        if (wrongCount <= 0) return;
+
+        const banner = document.createElement('div');
+        banner.className = 'p6-retry-banner';
+        banner.innerHTML = `
+          <i class="fa-solid fa-rotate-right text-red-700 shrink-0"></i>
+          <span>這個選項不太對（已排除 ${wrongCount} 個錯誤選項），請再仔細思考並點選其他答案！</span>
+        `;
+        actionWrap.appendChild(banner);
+      }
+
+      function markRetriedFeedbackNoScore(containerEl) {
+        if (SCORE_ON_RETRY || !containerEl) return;
+        const strongs = containerEl.querySelectorAll('strong');
+        strongs.forEach(st => {
+          if (st.textContent && st.textContent.includes('答對了（+')) {
+            st.textContent = '✔ 訂正答對！（重選練習・不重複加分）';
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         一、TASK 0 選擇題（2 題）：免送出＋選錯可重選
+         ----------------------------------------------------------------------- */
+      function decorateTask0WrongUI() {
+        const container = document.getElementById('task0-quiz-container');
+        if (!container || typeof task0QuizState === 'undefined') return;
+        const cards = container.children;
+
+        task0QuizState.forEach((q, qIdx) => {
+          const card = cards[qIdx];
+          if (!card) return;
+          if (q.submitted) {
+            if (retryState.t0HadWrong.has(qIdx)) markRetriedFeedbackNoScore(card);
+            return;
+          }
+          const wrongSet = retryState.t0Wrong[qIdx];
+          if (!wrongSet || wrongSet.size === 0) return;
+
+          card.querySelectorAll('button[onclick^="selectTask0Option("]').forEach(btn => {
+            const m = (btn.getAttribute('onclick') || '').match(/,\s*'([^']+)'/);
+            if (m && wrongSet.has(m[1])) styleWrongButton(btn);
+          });
+          renderRetryBanner(card.querySelector('.pt-1'), wrongSet.size);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         二、TASK 1 地形與資源測驗（5 題）：免送出＋選錯可重選
+         ----------------------------------------------------------------------- */
+      function decorateTask1WrongUI() {
+        const stage = document.getElementById('t1-quiz-stage');
+        if (!stage || typeof task1QuizState === 'undefined' || typeof appState === 'undefined') return;
+        const idx = appState.t1QuizIndex;
+        const q = task1QuizState[idx];
+        if (!q) return;
+
+        if (q.submitted) {
+          if (retryState.t1HadWrong.has(idx)) markRetriedFeedbackNoScore(stage);
+          return;
+        }
+        const wrongSet = retryState.t1Wrong[idx];
+        if (!wrongSet || wrongSet.size === 0) return;
+
+        stage.querySelectorAll('button[onclick^="selectTask1Option("]').forEach(btn => {
+          const m = (btn.getAttribute('onclick') || '').match(/,\s*'([^']+)'/);
+          if (m && wrongSet.has(m[1])) styleWrongButton(btn);
+        });
+        renderRetryBanner(stage.querySelector('.pt-1'), wrongSet.size);
+      }
+
+      /* -----------------------------------------------------------------------
+         三、TASK 2 氣候成因推理測驗（5 題）：免送出＋選錯可重選
+         ----------------------------------------------------------------------- */
+      function getCurrentTask2QuizIndex() {
+        const btn = document.querySelector('#t2-quiz-stage button[onclick^="Task2.selectQuizOption("]');
+        if (!btn) return null;
+        const m = (btn.getAttribute('onclick') || '').match(/Task2\.selectQuizOption\((\d+),/);
+        return m ? Number(m[1]) : null;
+      }
+
+      function decorateTask2WrongUI() {
+        const stage = document.getElementById('t2-quiz-stage');
+        if (!stage) return;
+        const idx = getCurrentTask2QuizIndex();
+        if (idx === null) return;
+
+        const isSubmitted = !!stage.querySelector('button.border-emerald-700');
+        if (isSubmitted) {
+          if (retryState.t2HadWrong.has(idx)) markRetriedFeedbackNoScore(stage);
+          return;
+        }
+        const wrongSet = retryState.t2Wrong[idx];
+        if (!wrongSet || wrongSet.size === 0) return;
+
+        stage.querySelectorAll('button[onclick^="Task2.selectQuizOption("]').forEach(btn => {
+          const m = (btn.getAttribute('onclick') || '').match(/,\s*'([^']+)'/);
+          if (m && wrongSet.has(m[1])) styleWrongButton(btn);
+        });
+        renderRetryBanner(stage.querySelector('.pt-1'), wrongSet.size);
+      }
+
+      /* -----------------------------------------------------------------------
+         四、TASK 2 九大測站「4 選 1 氣候偵探」：選錯不洩站名、可繼續重選
+         ----------------------------------------------------------------------- */
+      function detectCurrentDetectiveTargetId() {
+        const tempEl = document.getElementById('t2-climo-avg-temp');
+        const rainEl = document.getElementById('t2-climo-total-rain');
+        if (tempEl && rainEl) {
+          const t = tempEl.textContent.trim();
+          const r = rainEl.textContent.replace(/,/g, '').trim();
+          const sig = `${t}|${r}`;
+          if (DETECTIVE_SIGNATURES[sig]) return DETECTIVE_SIGNATURES[sig];
+        }
+        const activePin = document.querySelector('.t2-city-pin.t2-city-active');
+        if (activePin && activePin.id && activePin.id.startsWith('t2-map-city-')) {
+          return activePin.id.replace('t2-map-city-', '');
+        }
+        return null;
+      }
+
+      function decorateDetectiveWrongUI() {
+        const optsEl = document.getElementById('t2-detective-options');
+        const fbEl = document.getElementById('t2-detective-feedback');
+        if (!optsEl) return;
+
+        optsEl.querySelectorAll('button[onclick^="Task2.submitDetectiveChoice("]').forEach(btn => {
+          const m = (btn.getAttribute('onclick') || '').match(/'([^']+)'/);
+          if (m && retryState.detectiveWrong.has(m[1])) {
+            styleWrongButton(btn, true);
+          }
+        });
+
+        if (fbEl && retryState.detectiveWrong.size > 0) {
+          fbEl.classList.remove('hidden');
+          fbEl.className = 'p-3.5 rounded-xl text-sm leading-relaxed border bg-red-50 text-red-950 border-red-300';
+          fbEl.innerHTML = `
+            <strong>✘ 不是這個測站喔！</strong>（已排除 ${retryState.detectiveWrong.size} 個選項）<br/>
+            請再觀察左側雨溫圖的<strong>最高溫月份（判南北半球）、年均溫與降水季節分布</strong>，點選其他測站繼續挑戰！
+          `;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         五、TASK 3（內部 panel-task-4）聖嬰 2 題 ＋ 跨區推理 2 題：免送出＋選錯可重選
+         ----------------------------------------------------------------------- */
+      function decorateTask4WrongUI(group) {
+        const containerId = group === 'enso' ? 't4-enso-quiz-container' : 't4-cross-quiz-container';
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        Array.from(container.children).forEach((card, qIdx) => {
+          const isSubmitted = !!card.querySelector('button.border-emerald-700');
+          if (isSubmitted) {
+            if (retryState.t4HadWrong[group].has(qIdx)) markRetriedFeedbackNoScore(card);
+            return;
+          }
+          const wrongSet = retryState.t4Wrong[group][qIdx];
+          if (!wrongSet || wrongSet.size === 0) return;
+
+          card.querySelectorAll('button[onclick^="Task4.selectOption("]').forEach(btn => {
+            const m = (btn.getAttribute('onclick') || '').match(/,\s*'([^']+)'\s*\)/);
+            if (m && wrongSet.has(m[1])) styleWrongButton(btn);
+          });
+          renderRetryBanner(card.querySelector('.pt-1'), wrongSet.size);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         六、掛載全部選擇題與氣候偵探的「作答即批改＋選錯可重選」邏輯
+         ----------------------------------------------------------------------- */
+      function bindInstantMultipleChoiceWithRetry() {
+        // 1. TASK 0
+        if (typeof window.selectTask0Option === 'function' && !window.selectTask0Option._p6v2) {
+          const origT0Select = window.selectTask0Option;
+          const wrappedT0 = function (qIdx, optKey) {
+            if (typeof task0QuizState === 'undefined' || !task0QuizState[qIdx]) return;
+            const q = task0QuizState[qIdx];
+            if (q.submitted) return;
+            const wrongSet = getWrongSet(retryState.t0Wrong, qIdx);
+            if (wrongSet.has(optKey)) return;
+
+            const optObj = q.shuffledOptions && q.shuffledOptions.find(o => o.key === optKey);
+            const isCorrect = optObj ? !!optObj.correct : (optKey === 'a');
+
+            if (isCorrect) {
+              origT0Select.call(this, qIdx, optKey);
+              if (typeof window.submitTask0Question === 'function') {
+                window.submitTask0Question(qIdx);
+              }
+              if (!SCORE_ON_RETRY && typeof appState !== 'undefined') {
+                appState.scores.task0Quiz = task0QuizState.filter((item, i) => item.isCorrect && !retryState.t0HadWrong.has(i)).length * 5;
+                if (typeof updateAllScoreDisplays === 'function') updateAllScoreDisplays();
+              }
+              decorateTask0WrongUI();
+            } else {
+              wrongSet.add(optKey);
+              retryState.t0HadWrong.add(qIdx);
+              q.selectedKey = null;
+              if (typeof renderTask0Quiz === 'function') renderTask0Quiz();
+              decorateTask0WrongUI();
+              playWrongHint('這個選項不太對，請再試一次！');
+            }
+          };
+          wrappedT0._p6v2 = true;
+          window.selectTask0Option = wrappedT0;
+        }
+
+        // 2. TASK 1（5 題逐題作答）
+        if (typeof window.selectTask1Option === 'function' && !window.selectTask1Option._p6v2) {
+          const origT1Select = window.selectTask1Option;
+          const wrappedT1 = function (idx, optKey) {
+            if (typeof task1QuizState === 'undefined' || !task1QuizState[idx]) return;
+            const q = task1QuizState[idx];
+            if (q.submitted) return;
+            const wrongSet = getWrongSet(retryState.t1Wrong, idx);
+            if (wrongSet.has(optKey)) return;
+
+            const optObj = q.shuffledOptions && q.shuffledOptions.find(o => o.key === optKey);
+            const isCorrect = optObj ? !!optObj.correct : (optKey === 'a');
+
+            if (isCorrect) {
+              origT1Select.call(this, idx, optKey);
+              if (typeof window.submitTask1Question === 'function') {
+                window.submitTask1Question(idx);
+              }
+              if (!SCORE_ON_RETRY && typeof appState !== 'undefined') {
+                appState.scores.task1Quiz = task1QuizState.filter((item, i) => item.isCorrect && !retryState.t1HadWrong.has(i)).length * 3;
+                if (typeof updateAllScoreDisplays === 'function') updateAllScoreDisplays();
+              }
+              decorateTask1WrongUI();
+            } else {
+              wrongSet.add(optKey);
+              retryState.t1HadWrong.add(idx);
+              q.selectedKey = null;
+              if (typeof renderTask1Quiz === 'function') renderTask1Quiz();
+              decorateTask1WrongUI();
+              playWrongHint('這個選項不太對，請再試一次！');
+            }
+          };
+          wrappedT1._p6v2 = true;
+          window.selectTask1Option = wrappedT1;
+        }
+
+        ['stepTask1Quiz', 'jumpTask1Quiz'].forEach(fnName => {
+          if (typeof window[fnName] === 'function' && !window[fnName]._p6v2) {
+            const orig = window[fnName];
+            const wrapped = function () {
+              const r = orig.apply(this, arguments);
+              decorateTask1WrongUI();
+              return r;
+            };
+            wrapped._p6v2 = true;
+            window[fnName] = wrapped;
+          }
+        });
+
+        // 3. TASK 2（5 題氣候成因推理）
+        if (window.Task2 && typeof window.Task2.selectQuizOption === 'function' && !window.Task2.selectQuizOption._p6v2) {
+          const origT2Select = window.Task2.selectQuizOption;
+          const wrappedT2 = function (idx, key) {
+            if (document.querySelector('#t2-quiz-stage button.border-emerald-700')) return;
+            const wrongSet = getWrongSet(retryState.t2Wrong, idx);
+            if (wrongSet.has(key)) return;
+
+            const isCorrect = (key === 'a');
+            if (isCorrect) {
+              origT2Select.call(this, idx, key);
+              if (typeof window.Task2.submitQuiz === 'function') {
+                window.Task2.submitQuiz(idx);
+              }
+              if (!retryState.t2HadWrong.has(idx)) {
+                retryState.t2CleanSolved.add(idx);
+              }
+              if (!SCORE_ON_RETRY && typeof appState !== 'undefined') {
+                appState.scores.task2Quiz = retryState.t2CleanSolved.size * 2;
+                if (typeof updateAllScoreDisplays === 'function') updateAllScoreDisplays();
+              }
+              decorateTask2WrongUI();
+            } else {
+              wrongSet.add(key);
+              retryState.t2HadWrong.add(idx);
+              decorateTask2WrongUI();
+              playWrongHint('這個選項不太對，請再試一次！');
+            }
+          };
+          wrappedT2._p6v2 = true;
+          window.Task2.selectQuizOption = wrappedT2;
+        }
+
+        if (window.Task2) {
+          ['stepQuiz', 'jumpQuiz'].forEach(fnName => {
+            if (typeof window.Task2[fnName] === 'function' && !window.Task2[fnName]._p6v2) {
+              const orig = window.Task2[fnName];
+              const wrapped = function () {
+                const r = orig.apply(this, arguments);
+                decorateTask2WrongUI();
+                return r;
+              };
+              wrapped._p6v2 = true;
+              window.Task2[fnName] = wrapped;
+            }
+          });
+        }
+
+        // 4. TASK 2 九大測站 4 選 1 氣候偵探（選錯可繼續猜，直到答對才揭曉站名）
+        if (window.Task2 && typeof window.Task2.submitDetectiveChoice === 'function' && !window.Task2.submitDetectiveChoice._p6v2) {
+          const origDetective = window.Task2.submitDetectiveChoice;
+          const wrappedDet = function (chosenId) {
+            if (document.querySelector('#t2-detective-options button.border-emerald-700')) return;
+            if (retryState.detectiveWrong.has(chosenId)) return;
+
+            const targetId = detectCurrentDetectiveTargetId();
+            if (targetId && chosenId !== targetId) {
+              retryState.detectiveWrong.add(chosenId);
+              retryState.detectiveHadWrong = true;
+              decorateDetectiveWrongUI();
+              playWrongHint('不是這個測站喔，請再觀察雨溫圖重選！');
+              return;
+            }
+
+            const result = origDetective.call(this, chosenId);
+            if (targetId && !retryState.detectiveHadWrong) {
+              retryState.detectiveCleanSolved.add(targetId);
+            }
+            if (!SCORE_ON_RETRY && typeof appState !== 'undefined') {
+              appState.scores.task2Detective = Math.min(15, retryState.detectiveCleanSolved.size * 5);
+              if (typeof updateAllScoreDisplays === 'function') updateAllScoreDisplays();
+              const progEl = document.getElementById('t2-detective-progress');
+              if (progEl) progEl.textContent = `已答對 ${Math.min(3, retryState.detectiveCleanSolved.size)} / 3 站`;
+            }
+            return result;
+          };
+          wrappedDet._p6v2 = true;
+          if (origDetective._p5AudioWrapped) wrappedDet._p5AudioWrapped = true;
+          window.Task2.submitDetectiveChoice = wrappedDet;
+        }
+
+        if (window.Task2) {
+          ['nextDetectiveRound', 'resetDetective'].forEach(fnName => {
+            if (typeof window.Task2[fnName] === 'function' && !window.Task2[fnName]._p6v2) {
+              const orig = window.Task2[fnName];
+              const wrapped = function () {
+                retryState.detectiveWrong.clear();
+                retryState.detectiveHadWrong = false;
+                if (fnName === 'resetDetective') retryState.detectiveCleanSolved.clear();
+                return orig.apply(this, arguments);
+              };
+              wrapped._p6v2 = true;
+              window.Task2[fnName] = wrapped;
+            }
+          });
+        }
+
+        // 5. TASK 3（內部 Task4：聖嬰現象 2 題 ＋ 跨區空間推理 2 題）
+        if (window.Task4 && typeof window.Task4.selectOption === 'function' && !window.Task4.selectOption._p6v2) {
+          const origT4Select = window.Task4.selectOption;
+          const wrappedT4 = function (group, qIdx, optKey) {
+            const containerId = group === 'enso' ? 't4-enso-quiz-container' : 't4-cross-quiz-container';
+            const container = document.getElementById(containerId);
+            const card = container && container.children[qIdx];
+            if (card && card.querySelector('button.border-emerald-700')) return;
+
+            const wrongSet = getWrongSet(retryState.t4Wrong[group], qIdx);
+            if (wrongSet.has(optKey)) return;
+
+            const isCorrect = (optKey === 'a');
+            if (isCorrect) {
+              origT4Select.call(this, group, qIdx, optKey);
+              if (typeof window.Task4.submitQuestion === 'function') {
+                window.Task4.submitQuestion(group, qIdx);
+              }
+              if (!retryState.t4HadWrong[group].has(qIdx)) {
+                retryState.t4CleanSolved[group].add(qIdx);
+              }
+              if (!SCORE_ON_RETRY && typeof appState !== 'undefined') {
+                if (group === 'enso') {
+                  appState.scores.task4Enso = retryState.t4CleanSolved.enso.size * 5;
+                } else {
+                  appState.scores.task4Cross = retryState.t4CleanSolved.cross.size * 5;
+                }
+                if (typeof updateAllScoreDisplays === 'function') updateAllScoreDisplays();
+              }
+              decorateTask4WrongUI(group);
+            } else {
+              wrongSet.add(optKey);
+              retryState.t4HadWrong[group].add(qIdx);
+              decorateTask4WrongUI(group);
+              playWrongHint('這個選項不太對，請再試一次！');
+            }
+          };
+          wrappedT4._p6v2 = true;
+          window.Task4.selectOption = wrappedT4;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         七、互動配對題自動批改（分類器與安地斯連連看皆支援紅框／紅線直接重調重批）
+         ----------------------------------------------------------------------- */
+      function maybeAutoGradeClassifier(binKey) {
+        if (!AUTO_GRADE_INTERACTIVE || binKey === 'pool') return;
+        const poolCountEl = document.getElementById('unassigned-count');
+        if (poolCountEl && poolCountEl.textContent.trim() === '0' && typeof window.gradeClassifier === 'function') {
+          window.gradeClassifier();
+          const fb = document.getElementById('classifier-feedback');
+          if (fb && fb.innerHTML.includes('重新批改')) {
+            fb.innerHTML = fb.innerHTML.replace('可調整紅框卡片後重新批改。', '直接調整紅框卡片位置即可重新判定。');
+          }
+        }
+      }
+
+      function maybeAutoGradeVerticalMatch() {
+        if (!AUTO_GRADE_INTERACTIVE || !window.Task2 || typeof window.Task2.gradeVerticalMatch !== 'function') return;
+        const connectedBadges = document.querySelectorAll('#t2-vertical-right .w-6.h-6.rounded-full').length;
+        const hasSelected = !!document.querySelector('#t2-match-stage .t2-selected');
+        const alreadyGraded = document.querySelectorAll('#t2-vertical-left .fa-circle-check, #t2-vertical-left .fa-circle-xmark').length > 0;
+        if (connectedBadges === 4 && !hasSelected && !alreadyGraded) {
+          window.Task2.gradeVerticalMatch();
+        }
+      }
+
+      function bindInstantInteractiveTasks() {
+        if (!AUTO_GRADE_INTERACTIVE) return;
+
+        if (typeof window.dropToBin === 'function' && !window.dropToBin._p6v2) {
+          const origDrop = window.dropToBin;
+          const wrappedDrop = function (event, binKey) {
+            origDrop.call(this, event, binKey);
+            maybeAutoGradeClassifier(binKey);
+          };
+          wrappedDrop._p6v2 = true;
+          window.dropToBin = wrappedDrop;
+        }
+
+        if (typeof window.assignSelectedToBin === 'function' && !window.assignSelectedToBin._p6v2) {
+          const origAssign = window.assignSelectedToBin;
+          const wrappedAssign = function (binKey) {
+            const hadSelection = !!document.querySelector('#panel-task-1 .island-chip.selected-chip');
+            origAssign.call(this, binKey);
+            if (hadSelection) maybeAutoGradeClassifier(binKey);
+          };
+          wrappedAssign._p6v2 = true;
+          window.assignSelectedToBin = wrappedAssign;
+        }
+
+        if (window.Task2) {
+          if (typeof window.Task2.onMatchClick === 'function' && !window.Task2.onMatchClick._p6v2) {
+            const origClick = window.Task2.onMatchClick;
+            const wrappedClick = function (side, id) {
+              origClick.call(this, side, id);
+              maybeAutoGradeVerticalMatch();
+            };
+            wrappedClick._p6v2 = true;
+            window.Task2.onMatchClick = wrappedClick;
+          }
+          if (typeof window.Task2.onMatchDrop === 'function' && !window.Task2.onMatchDrop._p6v2) {
+            const origDrop = window.Task2.onMatchDrop;
+            const wrappedDrop = function (event, targetSide, targetId) {
+              origDrop.call(this, event, targetSide, targetId);
+              maybeAutoGradeVerticalMatch();
+            };
+            wrappedDrop._p6v2 = true;
+            window.Task2.onMatchDrop = wrappedDrop;
+          }
+        }
+      }
+
+      // 同步攔截「重設全部作答」，一併清空重選紀錄
+      function bindResetHooks() {
+        if (typeof window.resetAllStudentProgress === 'function' && !window.resetAllStudentProgress._p6v2) {
+          const origReset = window.resetAllStudentProgress;
+          const wrappedReset = function () {
+            clearAllRetryState();
+            return origReset.apply(this, arguments);
+          };
+          wrappedReset._p6v2 = true;
+          window.resetAllStudentProgress = wrappedReset;
+        }
+      }
+
+      function initPatch6() {
+        bindInstantMultipleChoiceWithRetry();
+        bindInstantInteractiveTasks();
+        bindResetHooks();
+      }
+
+      initPatch6();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPatch6);
+      }
+      window.addEventListener('load', initPatch6);
+    })();
+  </script>
 </body>
 </html>
